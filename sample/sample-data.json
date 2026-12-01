@@ -1,0 +1,186 @@
+{
+  "format": "poetry-organiser-backup",
+  "version": 3,
+  "exportedAt": "2026-11-20T10:00:00.000Z",
+  "poems": [
+    {
+      "id": "da86c1f1-be25-4846-ada9-ce3348a6d62a",
+      "title": "Low Tide Inventory",
+      "text": "One boot, laceless.\n    A gull's argument with the wind.\nThe harbour taking back\n        what the harbour lent.",
+      "stars": 4,
+      "tags": [
+        "environmental",
+        "water"
+      ],
+      "notes": "",
+      "credits": [],
+      "createdAt": "2026-11-01T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "32821bc2-425d-4de4-974f-3f3970c961c0",
+      "title": "Allotment, February",
+      "text": "Your gloves still hang\non the shed's one nail,\n    fingers curled\n        as if mid-sentence.",
+      "stars": 5,
+      "tags": [
+        "grief",
+        "environmental"
+      ],
+      "notes": "",
+      "credits": [],
+      "createdAt": "2026-11-03T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "04e6fa3b-1b70-49a4-abeb-f7d325c67cb5",
+      "title": "Bus Shelter Psalm",
+      "text": "Plexiglass cathedral,\ntimetable for a hymn.\n    We stand in the small light\n    and wait to be carried.",
+      "stars": 3,
+      "tags": [
+        "city"
+      ],
+      "notes": "",
+      "credits": [],
+      "createdAt": "2026-11-06T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "8c59189c-d2aa-42f2-9826-ebd963c7d3b5",
+      "title": "What the Hare Knows",
+      "text": "Stillness is a kind of running.\n    The field forgets her\n        and she lets it.",
+      "stars": 4,
+      "tags": [
+        "animals"
+      ],
+      "notes": "",
+      "credits": [
+        "The Paper Lantern, issue 12, 2025"
+      ],
+      "createdAt": "2026-11-09T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "6eee037b-9337-4586-a6cc-381c84652fd3",
+      "title": "Flood Map",
+      "text": "Blue creeps up the printout\nlike a held breath.\n    Our street, a thin pale line\n    the river hasn't read yet.",
+      "stars": 2,
+      "tags": [
+        "environmental",
+        "water"
+      ],
+      "notes": "",
+      "credits": [],
+      "createdAt": "2026-11-12T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "53dde688-39cd-4073-b7d6-283e105f02d6",
+      "title": "Late Bloomer",
+      "text": "My mother learned to swim at sixty,\n    said the water\n        finally asked nicely.",
+      "stars": 0,
+      "tags": [
+        "family"
+      ],
+      "notes": "",
+      "credits": [],
+      "createdAt": "2026-11-15T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    }
+  ],
+  "venues": [
+    {
+      "id": "34055b9b-264f-4337-8528-a37cb4f11178",
+      "name": "Saltwater Review",
+      "link": "",
+      "tier": 1,
+      "responseDays": 90,
+      "windowOpen": "01-01",
+      "windowClose": "12-31",
+      "simultaneous": true,
+      "reprints": false,
+      "notes": "Fictional publisher, for testing.",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "5a115b71-96c5-4e16-98d1-9d7956afce48",
+      "name": "The Paper Lantern",
+      "link": "",
+      "tier": 2,
+      "responseDays": 45,
+      "windowOpen": "11-01",
+      "windowClose": "01-31",
+      "simultaneous": true,
+      "reprints": true,
+      "notes": "Fictional publisher, for testing.",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "adfb499d-d5bd-4a0e-9fe1-e151760213b3",
+      "name": "Northlight Quarterly",
+      "link": "",
+      "tier": 1,
+      "responseDays": 120,
+      "windowOpen": "03-01",
+      "windowClose": "04-30",
+      "simultaneous": false,
+      "reprints": false,
+      "notes": "Fictional publisher, for testing.",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "8ae2e212-5def-46ac-bd04-32facb2d068d",
+      "name": "Small Hours Zine",
+      "link": "",
+      "tier": 3,
+      "responseDays": 21,
+      "windowOpen": "12-10",
+      "windowClose": "12-31",
+      "simultaneous": true,
+      "reprints": true,
+      "notes": "Fictional publisher, for testing.",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    }
+  ],
+  "packs": [
+    {
+      "id": "0715b2c3-b40d-463f-81be-f0e0018828c9",
+      "venueId": "34055b9b-264f-4337-8528-a37cb4f11178",
+      "sentDate": "2026-11-18",
+      "poems": [
+        {
+          "poemId": "da86c1f1-be25-4846-ada9-ce3348a6d62a",
+          "outcome": "pending"
+        },
+        {
+          "poemId": "6eee037b-9337-4586-a6cc-381c84652fd3",
+          "outcome": "pending"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "e88d2e7c-99de-4fc7-8ee4-bd2cbe1aecaf",
+      "venueId": "5a115b71-96c5-4e16-98d1-9d7956afce48",
+      "sentDate": "2026-08-01",
+      "poems": [
+        {
+          "poemId": "04e6fa3b-1b70-49a4-abeb-f7d325c67cb5",
+          "outcome": "declined"
+        },
+        {
+          "poemId": "32821bc2-425d-4de4-974f-3f3970c961c0",
+          "outcome": "pending"
+        }
+      ],
+      "notes": "Followed up once.",
+      "createdAt": "2026-11-20T10:00:00.000Z",
+      "updatedAt": "2026-11-20T10:00:00.000Z"
+    }
+  ]
+}
