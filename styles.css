@@ -485,6 +485,11 @@ a.pack-poem-title:hover { text-decoration: underline; text-decoration-color: var
 .history { margin-top: 2rem; }
 .history h2 { margin-bottom: 0.6rem; }
 .history-row { grid-template-columns: 5.5rem minmax(9rem, 1fr) auto; }
+.venue-row.publisher-pack-row { grid-template-columns: 9rem 1fr; }
+@media (max-width: 40rem) {
+  .venue-row.publisher-pack-row { grid-template-columns: 1fr; }
+  .publisher-pack-row .venue-facts { grid-column: 1; }
+}
 
 /* ---------- Submitted pill: a small, happy "done that" mark ---------- */
 .submitted-pill {

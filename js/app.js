@@ -972,7 +972,8 @@ function venueEditorView(existing) {
       newVenueButton()),
     takeFlash(),
     h1,
-    cardNode);
+    cardNode,
+    existing ? publisherSubmissions(draft.id) : null);
 
   return {
     title: existing ? displayName(draft) : 'New publisher',
@@ -1075,12 +1076,36 @@ function submissionHistory(poemId) {
   fillList();
 
   // Accepted somewhere but still waiting elsewhere: show what to withdraw.
-  const acceptedBy = history.filter((h) => h.outcome === 'accepted').map((h) => packPublisherName(h.pack));
+  // Once every one is ticked, the list is gone the next time the page opens.
+  const acceptedBy = [...new Set(history.filter((h) => h.outcome === 'accepted').map((h) => packPublisherName(h.pack)))];
   const stillOut = withdrawalList(poemId, state.packs).some((h) => h.outcome === 'pending');
   if (acceptedBy.length && stillOut) {
-    section.append(withdrawChecklist(poemId, `Accepted by ${acceptedBy.join(' and ')}. Withdraw it from:`, null, fillList));
+    const names = acceptedBy.length === 1 ? acceptedBy[0] : `${acceptedBy.slice(0, -1).join(', ')} and ${acceptedBy.at(-1)}`;
+    section.append(withdrawChecklist(poemId, `Accepted by ${names}. Withdraw it from:`, null, fillList));
   }
   section.append(list);
+  return section;
+}
+
+// Under a publisher's card: every submission sent there, newest first.
+function publisherSubmissions(venueId) {
+  const section = el('section', { class: 'history', 'aria-labelledby': 'history-heading' },
+    el('h2', { id: 'history-heading' }, 'Submissions'));
+  const venue = venueById(venueId);
+  const packs = filterPacks(state.packs, 'all').filter((p) => p.venueId === venueId);
+  if (packs.length === 0) {
+    section.append(el('p', { class: 'muted' }, 'Nothing sent here yet.'));
+    return section;
+  }
+  section.append(el('ul', { class: 'venue-list' }, packs.map((pack) => {
+    const status = packStatus(pack, venue);
+    return el('li', { class: 'venue-row publisher-pack-row' },
+      el('a', { class: 'venue-link', href: `#/submission/${encodeURIComponent(pack.id)}` }, `Sent ${packDate(pack.sentDate)}`),
+      el('span', { class: 'venue-facts' },
+        plural(pack.poems.length, 'poem'),
+        el('span', { class: 'dot', 'aria-hidden': 'true' }, ' · '),
+        el('span', { class: `pack-state is-${status.state}` }, status.text)));
+  })));
   return section;
 }
 
@@ -1162,6 +1187,7 @@ function packEditorView(existing) {
     }),
     draft.venueId && !venueById(draft.venueId) ? el('option', { value: draft.venueId }, 'Deleted publisher') : null);
   publisher.value = draft.venueId;
+  const openPublisher = el('a', { class: 'open-link' }, 'Open publisher');
   const noPublishers = venues.length === 0
     ? el('p', { class: 'prop-note' }, 'No publishers yet. ', el('a', { href: '#/publisher/new' }, 'Add a publisher'), ' first.')
     : null;
@@ -1171,6 +1197,8 @@ function packEditorView(existing) {
 
   function refreshHeader() {
     const venue = venueById(publisher.value);
+    openPublisher.hidden = !venue;
+    if (venue) openPublisher.href = `#/publisher/${encodeURIComponent(venue.id)}`;
     h1.textContent = publisher.value ? packPublisherName({ venueId: publisher.value }) : 'New submission';
     sub.replaceChildren(...[
       venue ? tierBadge(venue.tier) : null,
@@ -1268,7 +1296,7 @@ function packEditorView(existing) {
   const cardNode = el('article', { class: 'poem-card pack-card', 'aria-labelledby': 'pack-h1' },
     h1, sub,
     el('div', { class: 'props' },
-      prop(label('pk-venue', 'Publisher'), publisher, noPublishers),
+      prop(label('pk-venue', 'Publisher'), el('div', { class: 'inline-field' }, publisher, openPublisher), noPublishers),
       prop(label('pk-date', 'Date sent'), sent),
       prop(el('span', { class: 'prop-label' }, 'Reply expected'), expected),
       prop(label('pk-notes', 'Notes'), notes)),
