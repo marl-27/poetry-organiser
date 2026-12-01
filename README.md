@@ -1,8 +1,9 @@
 # Poetry Organiser
 
-The app described in `../site-test/docs/PRD.md`, built in steps. So far: a poem library with search,
+A local-first organiser for a poet's submissions, built in steps. So far: a poem library with search,
 filters and quick copy of selected poems; publishers with difficulty levels; submissions
-with an outcome for each poem; and backup/restore. The withdrawal checklist and the dashboard come later.
+with an outcome for each poem; a withdrawal checklist when a poem is accepted; and backup/restore.
+The dashboard comes later.
 
 ## Start it
 

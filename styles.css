@@ -400,6 +400,7 @@ button.primary:hover, .button.primary:hover { background: var(--accent-dark); bo
 .choice.tier-3.is-chosen { background: var(--t3-bg); border-color: var(--t3-edge); color: var(--t3-text); box-shadow: inset 0 0 0 1px var(--t3-edge); }
 
 .window-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.always-open { display: inline-flex; align-items: center; cursor: pointer; margin-bottom: 0.15rem; }
 .sub-label { color: var(--muted); font-size: 0.88rem; }
 .dm-picker { display: inline-flex; gap: 0.35rem; }
 .dm-select { width: auto; padding-right: 0.3rem; cursor: pointer; }
@@ -466,6 +467,20 @@ a.pack-poem-title:hover { text-decoration: underline; text-decoration-color: var
 
 .pack-state.is-overdue { color: var(--danger); font-weight: 600; }
 .pack-state.is-waiting { color: var(--text); }
+
+/* ---------- Withdrawal checklist (after an acceptance) ---------- */
+.withdraw-slot { grid-column: 1 / -1; }
+.withdraw {
+  margin: 0.25rem 0 0.5rem; padding: 0.6rem 1rem;
+  border-radius: 10px; border-left: 4px solid var(--t3-edge); background: var(--t3-bg);
+}
+.history .withdraw { margin: 0 0 1rem; }
+.withdraw-label { margin: 0 0 0.25rem; font-weight: 600; }
+.withdraw-list { list-style: none; margin: 0; padding: 0; }
+.withdraw-item { display: flex; align-items: center; gap: 0.15rem; cursor: pointer; }
+.withdraw-item .prop-check { margin-left: 0; }
+.withdraw .muted { color: var(--t3-text); }
+.withdraw .save-error:empty { display: none; }
 
 .history { margin-top: 2rem; }
 .history h2 { margin-bottom: 0.6rem; }

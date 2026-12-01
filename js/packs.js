@@ -78,6 +78,13 @@ export function poemHistory(poemId, packs) {
     .sort((a, b) => b.pack.sentDate.localeCompare(a.pack.sentDate));
 }
 
+// After an acceptance: the poem's other submissions to withdraw it from, newest first.
+// Pending ones still need doing; withdrawn ones are already done. Accepted and declined are left out.
+export function withdrawalList(poemId, packs, exceptPackId = null) {
+  return poemHistory(poemId, packs)
+    .filter(({ pack, outcome }) => pack.id !== exceptPackId && (outcome === 'pending' || outcome === 'withdrawn'));
+}
+
 // Packs list: waiting packs, done packs, or all; newest first.
 export function filterPacks(packs, show) {
   return packs

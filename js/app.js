@@ -12,7 +12,7 @@ import { TIERS, newVenue, windowStatus, venueFacts, filterVenues, linkHref, mont
 import { createAutosave, autoGrow } from './autosave.js';
 import {
   OUTCOMES, newPack, isWaiting, expectedReply, packStatus, outCounts, poemHistory, filterPacks,
-  longDate as packDate,
+  withdrawalList, longDate as packDate,
 } from './packs.js';
 import { starDisplay, starRating, pillMenu, choiceGroup, searchIcon, plusIcon } from './components.js';
 
@@ -156,12 +156,6 @@ function saveButton(onclick) {
 
 // Changes the address of the current page without reloading it,
 // e.g. once a new poem has been saved and has an id.
-function giveAddress(hash) {
-  currentHash = hash;
-  history.replaceState(null, '', hash);
-  updateNav(hash);
-}
-
 function heading(text, extra = {}) {
   return el('h1', { tabindex: '-1', ...extra }, text);
 }
@@ -526,8 +520,11 @@ function editorView(existing) {
         saveBtn.hidden = true;
         deleteBtn.hidden = false;
         addedRow.hidden = false;
-        // Give the new poem its own address, unless we're already leaving the page.
-        if (!leaving) giveAddress(`#/poem/${encodeURIComponent(poem.id)}`);
+        // Saving a new poem takes you back to the Poems page, unless you're already leaving.
+        if (!leaving) {
+          state.flash = `Saved “${poem.title || 'Untitled'}”.`;
+          location.replace('#/');
+        }
       }
       requestPersistenceOnce();
     },
@@ -764,8 +761,21 @@ function venueEditorView(existing) {
   });
 
   // Window: a day and month for opening and closing, repeating every year.
-  const opens = dayMonthPicker('v-open', 'Opening', monthDay(draft.windowOpen));
-  const closes = dayMonthPicker('v-close', 'Closing', monthDay(draft.windowClose));
+  // "Always open" is stored as 1 Jan – 31 Dec. While it's ticked the dates are hidden but kept,
+  // so unticking brings them back.
+  const wasAlwaysOpen = draft.windowOpen === '01-01' && draft.windowClose === '12-31';
+  const opens = dayMonthPicker('v-open', 'Opening', wasAlwaysOpen ? '' : monthDay(draft.windowOpen));
+  const closes = dayMonthPicker('v-close', 'Closing', wasAlwaysOpen ? '' : monthDay(draft.windowClose));
+  const alwaysOpen = el('input', {
+    type: 'checkbox', id: 'v-always', class: 'prop-check', checked: wasAlwaysOpen,
+    onchange: () => { refreshWindow(); autosave.schedule(0); },
+  });
+  const windowValue = () => (alwaysOpen.checked
+    ? { windowOpen: '01-01', windowClose: '12-31' }
+    : { windowOpen: opens.value(), windowClose: closes.value() });
+  const dateFields = el('div', { class: 'window-fields' },
+    el('span', { class: 'sub-label', 'aria-hidden': 'true' }, 'Opens'), opens.node,
+    el('span', { class: 'sub-label', 'aria-hidden': 'true' }, 'Closes'), closes.node);
   const windowNote = el('p', { class: 'window-note', id: 'v-window-note' });
   const clearWindow = el('button', {
     type: 'button', class: 'text-button clear-window', 'aria-label': 'Clear submission window',
@@ -777,14 +787,21 @@ function venueEditorView(existing) {
       opens.selects[0].focus();
     },
   }, 'Clear');
+  dateFields.append(clearWindow);
   const refreshWindow = () => {
+    dateFields.hidden = alwaysOpen.checked;
     clearWindow.hidden = !(opens.touched() || closes.touched());
+    if (alwaysOpen.checked) {
+      windowNote.textContent = 'Open all year';
+      windowNote.className = 'window-note is-open';
+      return;
+    }
     if (opens.partial() || closes.partial() || Boolean(opens.value()) !== Boolean(closes.value())) {
       windowNote.textContent = 'Choose a day and month for both opening and closing.';
       windowNote.className = 'window-note is-warning';
       return;
     }
-    const status = windowStatus({ windowOpen: opens.value(), windowClose: closes.value() });
+    const status = windowStatus(windowValue());
     windowNote.textContent = status.text;
     windowNote.className = `window-note is-${status.state}`;
   };
@@ -830,10 +847,9 @@ function venueEditorView(existing) {
       prop(labelSpan('v-tier-label', 'Difficulty'), tier),
       prop(label('v-response', 'Response time'), el('div', { class: 'inline-field' }, response, el('span', { class: 'muted' }, 'days'))),
       prop(labelSpan('v-window-label', 'Submission window'),
-        el('div', { class: 'window-fields', role: 'group', 'aria-labelledby': 'v-window-label', 'aria-describedby': 'v-window-note' },
-          el('span', { class: 'sub-label', 'aria-hidden': 'true' }, 'Opens'), opens.node,
-          el('span', { class: 'sub-label', 'aria-hidden': 'true' }, 'Closes'), closes.node,
-          clearWindow),
+        el('div', { class: 'window-group', role: 'group', 'aria-labelledby': 'v-window-label', 'aria-describedby': 'v-window-note' },
+          el('label', { class: 'always-open' }, alwaysOpen, 'Always open'),
+          dateFields),
         windowNote),
       prop(label('v-sim', 'Simultaneous submissions?'), simultaneous),
       prop(label('v-reprints', 'Previously published?'), reprints),
@@ -868,7 +884,7 @@ function venueEditorView(existing) {
   function hasContent() {
     return Boolean(
       name.value.trim() || link.value.trim() || notes.value.trim() || response.value.trim()
-      || opens.value() || closes.value() || tier.value() || simultaneous.checked || reprints.checked,
+      || opens.value() || closes.value() || alwaysOpen.checked || tier.value() || simultaneous.checked || reprints.checked,
     );
   }
 
@@ -882,8 +898,7 @@ function venueEditorView(existing) {
         link: link.value.trim(),
         tier: tier.value() ?? 0,
         responseDays: readDays(),
-        windowOpen: opens.value(),
-        windowClose: closes.value(),
+        ...windowValue(),
         simultaneous: simultaneous.checked,
         reprints: reprints.checked,
         notes: notes.value,
@@ -906,7 +921,11 @@ function venueEditorView(existing) {
         saveBtn.hidden = true;
         deleteBtn.hidden = false;
         addedRow.hidden = false;
-        if (!leaving) giveAddress(`#/publisher/${encodeURIComponent(venue.id)}`);
+        // Saving a new publisher takes you back to the Publishers page.
+        if (!leaving) {
+          state.flash = `Saved “${displayName(venue)}”.`;
+          location.replace('#/publishers');
+        }
       }
       requestPersistenceOnce();
     },
@@ -984,20 +1003,84 @@ function submittedPill() {
   return el('span', { class: 'submitted-pill' }, el('span', { 'aria-hidden': 'true' }, '✓ '), 'Submitted');
 }
 
+// Sets one poem's outcome in a saved submission (not the one open on the page).
+async function setPoemOutcome(packId, poemId, outcome) {
+  const i = state.packs.findIndex((p) => p.id === packId);
+  if (i === -1) throw new Error('That submission could not be found');
+  const pack = structuredClone(state.packs[i]);
+  const entry = pack.poems.find((e) => e.poemId === poemId);
+  if (!entry) throw new Error('That poem is no longer in the submission');
+  entry.outcome = outcome;
+  pack.updatedAt = new Date().toISOString();
+  await db.putPack(pack);
+  state.packs[i] = pack;
+}
+
+// When a poem is accepted, the publisher's name goes into its "Published in";
+// if the acceptance is undone, that exact credit comes out again.
+async function updateAcceptedCredit(poemId, venueId, accepted) {
+  const name = venueById(venueId)?.name?.trim();
+  const current = poemById(poemId);
+  if (!name || !current || current.credits.includes(name) === accepted) return;
+  const poem = structuredClone(current);
+  poem.credits = accepted ? [...poem.credits, name] : poem.credits.filter((c) => c !== name);
+  poem.updatedAt = new Date().toISOString();
+  await db.putPoem(poem);
+  state.poems[state.poems.indexOf(current)] = poem;
+}
+
+// After an acceptance: tick each other submission once the poem is withdrawn from it.
+// Ticking sets the poem to Withdrawn there; unticking puts it back to Pending.
+let withdrawCount = 0;
+function withdrawChecklist(poemId, labelText, exceptPackId, onChange) {
+  const labelId = `withdraw-${++withdrawCount}`;
+  const error = el('p', { class: 'save-error', role: 'alert' });
+  const items = withdrawalList(poemId, state.packs, exceptPackId).map(({ pack, outcome }) => {
+    const box = el('input', { type: 'checkbox', class: 'prop-check', checked: outcome === 'withdrawn' });
+    box.addEventListener('change', async () => {
+      try {
+        await setPoemOutcome(pack.id, poemId, box.checked ? 'withdrawn' : 'pending');
+        error.textContent = '';
+        onChange?.();
+      } catch (err) {
+        box.checked = !box.checked;
+        error.textContent = `Couldn’t save: ${err?.message || err}. Try again in a moment.`;
+      }
+    });
+    return el('li', {}, el('label', { class: 'withdraw-item' }, box,
+      el('span', {}, packPublisherName(pack), el('span', { class: 'muted' }, ` · sent ${packDate(pack.sentDate)}`))));
+  });
+  return el('div', { class: 'withdraw', role: 'group', 'aria-labelledby': labelId },
+    el('p', { class: 'withdraw-label', id: labelId }, labelText),
+    el('ul', { class: 'withdraw-list' }, items),
+    error);
+}
+
 // Under a poem's card: every submission it has been in, with its outcome.
 function submissionHistory(poemId) {
-  const history = poemHistory(poemId, state.packs);
   const section = el('section', { class: 'history', 'aria-labelledby': 'history-heading' },
     el('h2', { id: 'history-heading' }, 'Submissions'));
+  const history = poemHistory(poemId, state.packs);
   if (history.length === 0) {
     section.append(el('p', { class: 'muted' }, 'Not sent anywhere yet.'));
     return section;
   }
-  section.append(el('ul', { class: 'venue-list history-list' }, history.map(({ pack, outcome }) =>
+
+  const list = el('ul', { class: 'venue-list history-list' });
+  const fillList = () => list.replaceChildren(...poemHistory(poemId, state.packs).map(({ pack, outcome }) =>
     el('li', { class: 'venue-row history-row' },
       el('span', { class: `outcome-tag is-${outcome}` }, outcomeLabel(outcome)),
       el('a', { class: 'venue-link', href: `#/submission/${encodeURIComponent(pack.id)}` }, packPublisherName(pack)),
-      el('span', { class: 'venue-facts' }, `Sent ${packDate(pack.sentDate)}`)))));
+      el('span', { class: 'venue-facts' }, `Sent ${packDate(pack.sentDate)}`))));
+  fillList();
+
+  // Accepted somewhere but still waiting elsewhere: show what to withdraw.
+  const acceptedBy = history.filter((h) => h.outcome === 'accepted').map((h) => packPublisherName(h.pack));
+  const stillOut = withdrawalList(poemId, state.packs).some((h) => h.outcome === 'pending');
+  if (acceptedBy.length && stillOut) {
+    section.append(withdrawChecklist(poemId, `Accepted by ${acceptedBy.join(' and ')}. Withdraw it from:`, null, fillList));
+  }
+  section.append(list);
   return section;
 }
 
@@ -1073,7 +1156,10 @@ function packEditorView(existing) {
   const venues = [...state.venues].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }));
   const publisher = el('select', { id: 'pk-venue', class: 'prop-input pack-select' },
     el('option', { value: '' }, 'Choose a publisher…'),
-    venues.map((v) => el('option', { value: v.id }, v.name || 'Unnamed publisher')),
+    venues.map((v) => {
+      const tier = TIERS.find((t) => t.value === v.tier);
+      return el('option', { value: v.id }, (v.name || 'Unnamed publisher') + (tier ? ` (${tier.label})` : ''));
+    }),
     draft.venueId && !venueById(draft.venueId) ? el('option', { value: draft.venueId }, 'Deleted publisher') : null);
   publisher.value = draft.venueId;
   const noPublishers = venues.length === 0
@@ -1100,16 +1186,37 @@ function packEditorView(existing) {
 
   // Poems in the submission, each with its own outcome
   const poemList = el('ul', { class: 'pack-poems', 'aria-labelledby': 'pk-poems-heading' });
+  // An accepted poem shows the other submissions to withdraw it from. Once shown, the list
+  // stays while you're on the page, so ticked items don't vanish.
+  const withdrawShown = new Set();
+  function fillWithdraw(slot, entry, poem) {
+    const list = poem && entry.outcome === 'accepted' ? withdrawalList(entry.poemId, state.packs, draft.id) : [];
+    const show = list.length > 0 && (withdrawShown.has(entry.poemId) || list.some((h) => h.outcome === 'pending'));
+    if (show) withdrawShown.add(entry.poemId);
+    slot.replaceChildren(...(show ? [withdrawChecklist(entry.poemId, `Withdraw “${poem.title || 'Untitled'}” from:`, draft.id)] : []));
+    slot.hidden = !show;
+  }
   function renderPoems() {
     poemList.replaceChildren(...draft.poems.map((entry, i) => {
       const poem = poemById(entry.poemId);
       const labelId = `pk-poem-${i}`;
+      const withdrawSlot = el('div', { class: 'withdraw-slot' });
+      fillWithdraw(withdrawSlot, entry, poem);
       const outcome = choiceGroup({
         value: entry.outcome,
         labelledBy: labelId,
         allowClear: false,
         options: OUTCOMES.map((o) => ({ value: o.value, label: o.label, className: `outcome-${o.value}` })),
-        onChange: (v) => { entry.outcome = v; autosave.schedule(0); },
+        onChange: (v) => {
+          const wasAccepted = entry.outcome === 'accepted';
+          entry.outcome = v;
+          autosave.schedule(0);
+          fillWithdraw(withdrawSlot, entry, poem);
+          if (wasAccepted !== (v === 'accepted')) {
+            updateAcceptedCredit(entry.poemId, publisher.value, v === 'accepted')
+              .catch((err) => { saveError.textContent = `Couldn’t update “Published in”: ${err?.message || err}`; });
+          }
+        },
       });
       const remove = draft.poems.length > 1
         ? el('button', {
@@ -1127,7 +1234,7 @@ function packEditorView(existing) {
         poem
           ? el('a', { id: labelId, class: 'pack-poem-title', href: `#/poem/${encodeURIComponent(poem.id)}` }, poem.title || 'Untitled')
           : el('span', { id: labelId, class: 'pack-poem-title muted' }, 'Deleted poem'),
-        outcome, remove);
+        outcome, remove, withdrawSlot);
     }));
   }
   renderPoems();
@@ -1203,7 +1310,9 @@ function packEditorView(existing) {
         state.newSubmissionPoemIds = null;
         saveBtn.hidden = true;
         deleteBtn.hidden = false;
-        giveAddress(`#/submission/${encodeURIComponent(pack.id)}`);
+        // Saving a new submission takes you back to the Submissions page.
+        state.flash = `Saved the submission to ${packPublisherName(pack)}.`;
+        location.replace('#/submissions');
       }
       requestPersistenceOnce();
     },

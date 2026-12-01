@@ -26,10 +26,10 @@ It adds six invented poems, four invented publishers and two submissions.
    Search, filter by stars or tag, and open a poem.
 2. **Publishers:** add a publisher with a difficulty, response time and submission window
    (a day and month that repeats every year).
-3. **Submissions:** on Poems, tick a few poems, choose **Create submission**, pick a publisher
-   and click **Save**. Try **Copy all poems** and paste the text somewhere.
-4. Mark a poem as Accepted or Declined in a submission, then look at the poem's page and the
-   Submissions list.
+3. **Submissions:** on Poems, tick a few poems, choose **Create submission** and pick a publisher.
+   Try **Copy all poems** and paste the text somewhere, then click **Save**.
+4. Put the same poem in two submissions, then mark it **Accepted** in one. A checklist shows
+   where else to withdraw it from. Look at the poem's page and the Submissions list too.
 5. Try doing some of the above with the keyboard only (Tab, Enter, arrow keys).
 
 ## Feedback
